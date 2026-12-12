@@ -52,10 +52,10 @@
     <div class="w-full max-w-sm bg-white/90 dark:bg-slate-900/75 backdrop-blur-md border border-slate-200/80 dark:border-white/20 rounded-3xl p-7 shadow-2xl">
       <div class="flex flex-col items-center text-center mb-6">
         <!-- KOTAK PERSEGI SEBESAR JUDUL -->
-        <div class="w-64 h-64 rounded-2xl overflow-hidden bg-white dark:bg-slate-800 shadow-lg mb-4 border border-slate-200/80 dark:border-white/15 flex items-center justify-center">
+        <div class="w-64 h-64 rounded-2xl overflow-hidden bg-white dark:bg-slate-800 shadow-lg mb-4 border border-slate-200/80 dark:border-white/15 flex items-center justify-center relative">
           <img id="login-logo" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
             onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135715.png'"
-            class="w-full h-full object-cover object-top" alt="Logo / Foto">
+            class="w-full h-full object-cover object-top transition-opacity duration-300" alt="Logo / Foto">
         </div>
         <h1 id="login-title" class="text-xl font-bold tracking-tight text-slate-800 dark:text-white">Jurnal & Presensi Mengajar</h1>
         <p id="login-subtitle" class="text-xs text-slate-500 dark:text-teal-100 mt-1">Masuk sekali, langsung ke Home</p>
@@ -739,7 +739,7 @@
 
   <script>
     // ==================== KONFIGURASI URL BACKEND ====================
-    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwhQbOZY5VJDNsGIjMqrIT3SlzfGhlcZDma2sDJpUKPe4sMhIN1kJ5tnh5cFsBfQhsY/exec";
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxgJBfBN2lmekigkPlda4eDdNKGhaQ05IR_iG5UNpwn9r4aRKzxvOVHxYUPot5Z01TO/exec";
 
     const STORAGE_KEY = "JURNAL_GURU_CACHE_V2";
     const STATUS_CODES = [
@@ -983,7 +983,7 @@
 
       if ('serviceWorker' in navigator) {
         const swCode = `
-          const CACHE = 'jurnal-guru-v2.5';
+          const CACHE = 'jurnal-guru-v2.6';
           self.addEventListener('install', e => {
             self.skipWaiting();
             e.waitUntil(caches.open(CACHE).then(c => c.addAll([self.location.origin + self.location.pathname])));
@@ -1013,7 +1013,20 @@
       document.getElementById('btn-install-pwa').classList.add('hidden');
     }
 
-    // ==================== BOOT & CACHE-FIRST ENGINE ====================
+    // ==================== BOOT & BRANDING AWAL OTOMATIS ====================
+    async function fetchPublicBranding() {
+      if (!STATE.gasUrl || STATE.gasUrl.includes("PASTE_URL")) return;
+      try {
+        const res = await fetch(STATE.gasUrl, { method: 'GET', redirect: 'follow' });
+        const data = await res.json();
+        if (data.status === 'ok' && data.branding) {
+          STATE.config = { ...STATE.config, ...data.branding };
+          saveCache();
+          applyBranding();
+        }
+      } catch (e) {}
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
@@ -1044,6 +1057,8 @@
       if (STATE.loggedIn && STATE.password && STATE.gasUrl && !STATE.gasUrl.includes("PASTE_URL")) {
         enterApp();
         syncBootFromServer(true);
+      } else {
+        fetchPublicBranding();
       }
     });
 
