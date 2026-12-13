@@ -8,6 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Jurnal & Presensi Mengajar</title>
   <link id="favicon-link" rel="icon" href="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" />
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" />
   <link id="manifest-link" rel="manifest" />
 
   <script src="https://cdn.tailwindcss.com"></script>
@@ -51,7 +52,6 @@
 
     <div class="w-full max-w-sm bg-white/90 dark:bg-slate-900/75 backdrop-blur-md border border-slate-200/80 dark:border-white/20 rounded-3xl p-7 shadow-2xl">
       <div class="flex flex-col items-center text-center mb-6">
-        <!-- KOTAK PERSEGI SEBESAR JUDUL -->
         <div class="w-64 h-64 rounded-2xl overflow-hidden bg-white dark:bg-slate-800 shadow-lg mb-4 border border-slate-200/80 dark:border-white/15 flex items-center justify-center relative">
           <img id="login-logo" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
             onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135715.png'"
@@ -79,7 +79,7 @@
   <!-- ==================== 2. APLIKASI UTAMA ==================== -->
   <div id="app-shell" class="hidden max-w-3xl mx-auto pb-16">
 
-    <!-- SIDEBAR OVERLAY (AUTO-HIDE BACKDROP) -->
+    <!-- SIDEBAR OVERLAY -->
     <div id="sidebar-backdrop" onclick="closeSidebar()" class="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-xs hidden"></div>
 
     <!-- SIDEBAR DRAWER -->
@@ -167,7 +167,7 @@
       </div>
     </header>
 
-    <!-- ==================== VIEW 1: HOME (TANGGAL & KELAS -> JURNAL -> ABSEN SISWA) ==================== -->
+    <!-- ==================== VIEW 1: HOME ==================== -->
     <main id="view-home" class="p-3 space-y-3">
       <div class="bg-white/95 dark:bg-slate-800/95 backdrop-blur-xs rounded-2xl p-3.5 shadow-sm border border-slate-200/70 dark:border-slate-700 space-y-2.5">
         <div class="grid grid-cols-2 gap-2">
@@ -323,21 +323,49 @@
       </button>
     </main>
 
-    <!-- ==================== VIEW 4: REKAP SISWA (HSIATBD + NILAI UJIAN + TTD GURU) ==================== -->
+    <!-- ==================== VIEW 4: REKAP SISWA (HSIATBD + NILAI + KATROL + AI IMPOR GAMBAR) ==================== -->
     <main id="view-rekap-siswa" class="hidden p-3 space-y-3">
       <div class="bg-white/95 dark:bg-slate-800/95 backdrop-blur-xs rounded-2xl p-3.5 shadow-sm border border-slate-200/70 dark:border-slate-700 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div class="flex-1">
             <label class="text-[11px] font-semibold text-slate-500 block mb-1">Pilih Kelas Rekap</label>
-            <select id="rekap-siswa-kelas" onchange="renderRekapSiswaTable()"
+            <select id="rekap-siswa-kelas" onchange="onRekapKelasChange()"
               class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-sm font-bold"></select>
           </div>
-          <button onclick="exportRekapSiswaExcel()" class="mt-4 px-3.5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow shrink-0">
-            <i class="fa-solid fa-file-excel mr-1"></i>Export Excel
-          </button>
+          <div class="flex items-center gap-1.5 mt-4 shrink-0">
+            <button onclick="openKatrolModal()" class="px-3 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow flex items-center gap-1">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>Katrol Nilai
+            </button>
+            <button onclick="exportRekapSiswaExcel()" class="px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow flex items-center gap-1">
+              <i class="fa-solid fa-file-excel"></i>Excel
+            </button>
+          </div>
         </div>
+
+        <!-- PANEL IMPOR NILAI DARI GAMBAR (AI OCR) -->
+        <div class="pt-2.5 border-t border-slate-200/80 dark:border-slate-700 space-y-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-brand-700 dark:text-teal-400 flex items-center gap-1.5">
+            <i class="fa-solid fa-camera"></i> Impor Nilai dari Gambar / Foto (AI)
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-semibold text-slate-500 block mb-1">1. Pilih Jenis Ujian Tujuan</label>
+              <select id="rekap-ai-ujian"
+                class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold"></select>
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-slate-500 block mb-1">2. Impor Nilai (Upload Gambar)</label>
+              <input type="file" id="rekap-ai-image-input" accept="image/*" class="hidden" onchange="handleAiGradeImageUpload(event)" />
+              <button onclick="triggerAiGradeUpload()" id="btn-ai-upload"
+                class="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow flex items-center justify-center gap-1.5 active:scale-98 transition">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Upload Gambar Daftar Nilai
+              </button>
+            </div>
+          </div>
+        </div>
+
         <p class="text-[11px] text-slate-500">
-          * Tap nilai ujian di tabel jika ingin langsung mengedit nilainya.
+          * Tap nilai ujian di tabel jika ingin langsung mengedit nilainya secara manual.
         </p>
       </div>
 
@@ -559,10 +587,10 @@
         <div><label class="text-slate-500">Judul Aplikasi</label><input id="cfg-APP_TITLE" class="w-full mt-0.5 px-2.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-700"></div>
         <div><label class="text-slate-500">Subjudul Login</label><input id="cfg-APP_SUBTITLE" class="w-full mt-0.5 px-2.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-700"></div>
 
-        <!-- TERPISAH: URL LOGO & URL FAVICON (MENDUKUNG GOOGLE DRIVE) -->
+        <!-- TERPISAH: URL LOGO & URL FAVICON -->
         <div class="pt-2 border-t border-slate-200 dark:border-slate-700 space-y-2.5">
           <div class="text-[11px] font-bold uppercase tracking-wider text-brand-700 dark:text-teal-400">
-            <i class="fa-solid fa-image mr-1"></i>Logo Login & Favicon (Support Link Google Drive)
+            <i class="fa-solid fa-image mr-1"></i>Logo Login & Ikon Splash Screen HP (Support Google Drive)
           </div>
           <div>
             <label class="text-slate-500">URL Logo / Foto Utama Login</label>
@@ -570,13 +598,25 @@
               class="w-full mt-0.5 px-2.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-700">
           </div>
           <div>
-            <label class="text-slate-500">URL Favicon (Ikon Tab Browser & Aplikasi)</label>
+            <label class="text-slate-500">URL Favicon / Ikon Splash Screen HP</label>
             <input id="cfg-FAVICON_URL" placeholder="Kosongkan jika sama dengan URL Logo..." oninput="previewLogoInputs()"
               class="w-full mt-0.5 px-2.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-700">
           </div>
         </div>
 
-        <!-- SETTING WARNA, GRADASI ATAU GAMBAR BACKGROUND + TRANSPARANSI -->
+        <!-- SETTING AI OCR -->
+        <div class="pt-2 border-t border-slate-200 dark:border-slate-700 space-y-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+            <i class="fa-solid fa-robot mr-1"></i>Pengaturan AI Scanner Nilai (Gemini API Key)
+          </div>
+          <div>
+            <label class="text-slate-500">Gemini API Key (untuk baca foto daftar nilai)</label>
+            <input id="cfg-GEMINI_API_KEY" type="password" placeholder="AIzaSy..."
+              class="w-full mt-0.5 px-2.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-700">
+          </div>
+        </div>
+
+        <!-- SETTING WARNA, GRADASI ATAU GAMBAR BACKGROUND -->
         <div class="pt-2 border-t border-slate-200 dark:border-slate-700 space-y-2.5">
           <div class="text-[11px] font-bold uppercase tracking-wider text-brand-700 dark:text-teal-400">
             <i class="fa-solid fa-palette mr-1"></i>Tema Latar Belakang (Warna / Gradasi / Gambar)
@@ -592,7 +632,6 @@
             </select>
           </div>
 
-          <!-- OPSI GRADASI -->
           <div id="bg-opt-gradient" class="hidden space-y-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-700/50 border border-slate-200/70 dark:border-slate-600">
             <div class="grid grid-cols-2 gap-2">
               <div>
@@ -621,7 +660,6 @@
             </div>
           </div>
 
-          <!-- OPSI GAMBAR + TRANSPARANSI -->
           <div id="bg-opt-image" class="hidden space-y-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-700/50 border border-slate-200/70 dark:border-slate-600">
             <div>
               <label class="text-[11px] text-slate-500 block mb-1">URL Gambar Background (Google Drive / Link Gambar)</label>
@@ -635,7 +673,6 @@
               </div>
               <input id="cfg-BG_IMAGE_OPACITY" type="range" min="0" max="95" step="5" value="75" oninput="onBgSettingChange()"
                 class="w-full accent-brand-600 cursor-pointer" />
-              <p class="text-[10px] text-slate-400 mt-0.5">0% = Gambar penuh tanpa lapisan, 95% = Gambar sangat samar agar tulisan lebih kontras.</p>
             </div>
           </div>
         </div>
@@ -650,6 +687,122 @@
         </button>
       </div>
     </main>
+  </div>
+
+  <!-- ==================== MODAL POP-UP KATROL NILAI ==================== -->
+  <div id="modal-katrol-nilai" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white dark:bg-slate-800 rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-3 text-xs">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-amber-600 dark:text-amber-400">
+            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Katrol Nilai Siswa
+          </h3>
+          <p id="katrol-kelas-info" class="text-[11px] text-slate-500">Kelas -</p>
+        </div>
+        <button onclick="closeKatrolModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div>
+        <label class="text-slate-500 font-semibold block mb-1">Pilih Ujian yang Dikatrol</label>
+        <select id="katrol-ujian-select" onchange="updateKatrolPreview()"
+          class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold"></select>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-slate-700 p-1 rounded-xl font-bold">
+        <button onclick="setKatrolMode('angka')" id="tab-katrol-angka" class="py-2 rounded-lg bg-white dark:bg-slate-800 text-amber-600 shadow-xs">
+          1. Katrol Angka
+        </button>
+        <button onclick="setKatrolMode('huruf')" id="tab-katrol-huruf" class="py-2 rounded-lg text-slate-500 dark:text-slate-300">
+          2. Konversi Huruf → Angka
+        </button>
+      </div>
+
+      <!-- PANEL KATROL ANGKA -->
+      <div id="panel-katrol-angka" class="space-y-2.5 p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/40 border border-slate-200/70 dark:border-slate-600">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] text-slate-500 block mb-1">Nilai Terendah Baru (Min)</label>
+            <input id="katrol-min" type="number" value="75" min="0" max="100" oninput="updateKatrolPreview()"
+              class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-700 font-bold text-center text-sm" />
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-500 block mb-1">Nilai Tertinggi Baru (Max)</label>
+            <input id="katrol-max" type="number" value="95" min="0" max="100" oninput="updateKatrolPreview()"
+              class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-700 font-bold text-center text-sm" />
+          </div>
+        </div>
+        <p class="text-[10px] text-slate-400">
+          Rumus proporsional otomatis menskalakan nilai terendah aktual menjadi <b>Min</b> dan tertinggi aktual menjadi <b>Max</b>.
+        </p>
+      </div>
+
+      <!-- PANEL KONVERSI HURUF KE ANGKA -->
+      <div id="panel-katrol-huruf" class="hidden space-y-2 p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/40 border border-slate-200/70 dark:border-slate-600">
+        <div class="grid grid-cols-5 gap-1.5 text-center">
+          <div>
+            <span class="text-[10px] font-bold text-slate-500">A</span>
+            <input id="kh-A" type="number" value="92" oninput="updateKatrolPreview()" class="w-full mt-0.5 py-1.5 rounded-lg bg-white dark:bg-slate-700 text-center font-bold">
+          </div>
+          <div>
+            <span class="text-[10px] font-bold text-slate-500">B</span>
+            <input id="kh-B" type="number" value="83" oninput="updateKatrolPreview()" class="w-full mt-0.5 py-1.5 rounded-lg bg-white dark:bg-slate-700 text-center font-bold">
+          </div>
+          <div>
+            <span class="text-[10px] font-bold text-slate-500">C</span>
+            <input id="kh-C" type="number" value="75" oninput="updateKatrolPreview()" class="w-full mt-0.5 py-1.5 rounded-lg bg-white dark:bg-slate-700 text-center font-bold">
+          </div>
+          <div>
+            <span class="text-[10px] font-bold text-slate-500">D</span>
+            <input id="kh-D" type="number" value="65" oninput="updateKatrolPreview()" class="w-full mt-0.5 py-1.5 rounded-lg bg-white dark:bg-slate-700 text-center font-bold">
+          </div>
+          <div>
+            <span class="text-[10px] font-bold text-slate-500">E</span>
+            <input id="kh-E" type="number" value="55" oninput="updateKatrolPreview()" class="w-full mt-0.5 py-1.5 rounded-lg bg-white dark:bg-slate-700 text-center font-bold">
+          </div>
+        </div>
+        <p class="text-[10px] text-slate-400">
+          Nilai huruf (seperti A, B+, B-, C, D, E) akan dikonversi otomatis ke angka di atas.
+        </p>
+      </div>
+
+      <!-- PRATINJAU PERUBAHAN -->
+      <div id="katrol-preview-box" class="max-h-40 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 divide-y divide-slate-100 dark:divide-slate-700 text-[11px]"></div>
+
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeKatrolModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 font-bold">Batal</button>
+        <button onclick="applyKatrolNilai()" class="flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold shadow">
+          Terapkan & Simpan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PRATINJAU HASIL AI OCR NILAI ==================== -->
+  <div id="modal-ai-grades" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white dark:bg-slate-800 rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-3 text-xs">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-indigo-600 dark:text-indigo-400">
+            <i class="fa-solid fa-robot mr-1"></i>Hasil Pembacaan Nilai AI
+          </h3>
+          <p id="ai-grades-subtitle" class="text-[11px] text-slate-500">Periksa kembali sebelum disimpan</p>
+        </div>
+        <button onclick="closeAiGradesModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="ai-grades-preview-list" class="max-h-72 overflow-y-auto space-y-1.5 pr-1"></div>
+
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeAiGradesModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 font-bold">Batal</button>
+        <button onclick="saveAiExtractedGrades()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow">
+          Masukkan ke Rekap Nilai
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- ==================== MODAL DETAIL KACA PEMBESAR KETIDAKHADIRAN ==================== -->
@@ -738,8 +891,10 @@
   <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-xl hidden"></div>
 
   <script>
-    // ==================== KONFIGURASI URL BACKEND ====================
-    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxgJBfBN2lmekigkPlda4eDdNKGhaQ05IR_iG5UNpwn9r4aRKzxvOVHxYUPot5Z01TO/exec";
+    // ==================== KONFIGURASI URL BACKEND & IKON DEFAULT ====================
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxzLC6XJPKQSjqzmN8h8wP2eIMM2qPctq0lcnPPPoYoNJJDuud0LpBFMT3l-lywAVBC/exec";
+    // Opsional: Tempel langsung link foto Google Drive Anda di bawah ini agar sejak awal buka langsung muncul foto Anda
+    const DEFAULT_APP_ICON = "https://cdn-icons-png.flaticon.com/512/3135/3135715.png";
 
     const STORAGE_KEY = "JURNAL_GURU_CACHE_V2";
     const STATUS_CODES = [
@@ -777,11 +932,13 @@
       currentKet: {},
       tempNilaiInput: {},
       lastCopiedJurnal: null,
-      peringkatTab: 'ALL'
+      peringkatTab: 'ALL',
+      katrolMode: 'angka',
+      aiParsedGrades: []
     };
 
     // ==================== HELPER KONVERSI URL GOOGLE DRIVE ====================
-    function formatImageUrl(rawUrl, fallback = "https://cdn-icons-png.flaticon.com/512/3135/3135715.png") {
+    function formatImageUrl(rawUrl, fallback = DEFAULT_APP_ICON) {
       if (!rawUrl || !String(rawUrl).trim()) return fallback;
       const url = String(rawUrl).trim();
       const driveMatch = url.match(/(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=view&)?id=)|docs\.google\.com\/uc\?id=)([a-zA-Z0-9_-]{15,})/);
@@ -865,7 +1022,7 @@
 
       if (viewKey === 'set-nilai') renderSetNilaiList();
       if (viewKey === 'input-nilai') initInputNilaiView();
-      if (viewKey === 'rekap-siswa') renderRekapSiswaTable();
+      if (viewKey === 'rekap-siswa') initRekapSiswaView();
       if (viewKey === 'peringkat-absen') renderPeringkatAbsen();
       if (viewKey === 'rekap-absen') renderRekapTab();
       if (viewKey === 'export-jurnal') renderExportPreview();
@@ -964,11 +1121,41 @@
       document.getElementById('side-logo').src = logo;
       document.getElementById('login-logo').src = logo;
       document.getElementById('favicon-link').href = fav;
+      document.getElementById('apple-touch-icon-link').href = fav;
     }
 
-    // ==================== PWA MANIFEST & SERVICE WORKER ====================
-    function setupPWA(title, iconUrl) {
+    // ==================== PWA MANIFEST & SPLASH SCREEN ICON (DATA URI) ====================
+    function imageToSquareDataUrl(url, size = 512) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = 0; // Fokus wajah/atas
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            resolve(canvas.toDataURL('image/png'));
+          } catch (e) {
+            resolve(url);
+          }
+        };
+        img.onerror = () => resolve(url);
+        img.src = url;
+      });
+    }
+
+    async function setupPWA(title, iconUrl) {
       const cleanIcon = formatImageUrl(iconUrl);
+      const dataUrlIcon = await imageToSquareDataUrl(cleanIcon, 512);
+
+      document.getElementById('favicon-link').href = dataUrlIcon;
+      document.getElementById('apple-touch-icon-link').href = dataUrlIcon;
+
       const manifest = {
         name: title || "Jurnal & Presensi Mengajar",
         short_name: "Jurnal Guru",
@@ -976,14 +1163,17 @@
         display: "standalone",
         background_color: "#0f766e",
         theme_color: "#0f766e",
-        icons: [{ src: cleanIcon, sizes: "512x512", type: "image/png" }]
+        icons: [
+          { src: dataUrlIcon, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+          { src: dataUrlIcon, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+        ]
       };
-      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-      document.getElementById('manifest-link').href = URL.createObjectURL(blob);
+      const manifestDataUri = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+      document.getElementById('manifest-link').href = manifestDataUri;
 
       if ('serviceWorker' in navigator) {
         const swCode = `
-          const CACHE = 'jurnal-guru-v2.6';
+          const CACHE = 'jurnal-guru-v2.7';
           self.addEventListener('install', e => {
             self.skipWaiting();
             e.waitUntil(caches.open(CACHE).then(c => c.addAll([self.location.origin + self.location.pathname])));
@@ -1044,7 +1234,7 @@
       if (STATE.config && Object.keys(STATE.config).length > 0) {
         applyBranding();
       } else {
-        setupPWA("Jurnal & Presensi Mengajar");
+        setupPWA("Jurnal & Presensi Mengajar", DEFAULT_APP_ICON);
       }
 
       const todayStr = getTodayStr();
@@ -1170,6 +1360,7 @@
       document.getElementById('side-logo').src = logo;
       document.getElementById('login-logo').src = logo;
       document.getElementById('favicon-link').href = favicon;
+      document.getElementById('apple-touch-icon-link').href = favicon;
 
       document.getElementById('side-guru').textContent = c.NAMA_GURU || "Guru";
       document.getElementById('side-tapel').textContent = STATE.activeTapel.replace('_', '/');
@@ -1427,7 +1618,7 @@
       }
     }
 
-    // ==================== SET PENILAIAN (AKTIF / NONAKTIF / HAPUS) ====================
+    // ==================== SET PENILAIAN ====================
     async function addPenilaianMaster() {
       const namaUjian = document.getElementById('pnl-nama').value.trim();
       const materi = document.getElementById('pnl-materi').value.trim();
@@ -1557,7 +1748,7 @@
               <div class="text-[10px] text-slate-400">NIS: ${s.nis}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <input id="inp-nilai-${s.nis}" type="number" min="0" max="100" step="0.1" value="${val}"
+              <input id="inp-nilai-${s.nis}" type="text" value="${val}"
                 oninput="STATE.tempNilaiInput['${s.nis}']=this.value"
                 placeholder="-"
                 class="w-20 px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-center text-sm font-bold border border-slate-200 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-500" />
@@ -1571,7 +1762,7 @@
       }).join('');
 
       document.getElementById('input-nilai-status-bar').innerHTML =
-        `Status: <b>${savedCount}/${students.length}</b> siswa memiliki nilai tersimpan. Edit angka lalu tekan <b>Simpan / Perbarui</b>.`;
+        `Status: <b>${savedCount}/${students.length}</b> siswa memiliki nilai tersimpan. Edit angka/huruf lalu tekan <b>Simpan / Perbarui</b>.`;
     }
 
     function clearSingleNilai(nis) {
@@ -1606,7 +1797,8 @@
       STATE.nilaiList = STATE.nilaiList.filter(n => !(n.penilaianId === ujianId && n.kelas === kelas));
       entries.forEach(e => {
         if (e.nilai !== '' && e.nilai !== null && e.nilai !== undefined) {
-          STATE.nilaiList.push({ penilaianId: ujianId, kelas, nis: e.nis, nilai: Number(e.nilai) });
+          const cleanVal = isNaN(Number(e.nilai)) ? String(e.nilai).trim() : Number(e.nilai);
+          STATE.nilaiList.push({ penilaianId: ujianId, kelas, nis: e.nis, nilai: cleanVal });
         }
       });
       saveCache();
@@ -1632,7 +1824,348 @@
       initInputNilaiView(ujianId, kelas);
     }
 
-    // ==================== REKAP SISWA (HSIATBD + NILAI UJIAN + TTD GURU) ====================
+    // ==================== REKAP SISWA + POP-UP KATROL + AI IMPOR GAMBAR ====================
+    function initRekapSiswaView() {
+      populateRekapUjianSelector();
+      renderRekapSiswaTable();
+    }
+
+    function onRekapKelasChange() {
+      renderRekapSiswaTable();
+    }
+
+    function populateRekapUjianSelector() {
+      const sel = document.getElementById('rekap-ai-ujian');
+      if (!sel) return;
+      const prev = sel.value;
+      if (STATE.penilaianList.length === 0) {
+        sel.innerHTML = `<option value="">(Buat penilaian dulu di Set Penilaian)</option>`;
+        return;
+      }
+      sel.innerHTML = STATE.penilaianList.map(p =>
+        `<option value="${p.id}">${p.namaUjian}${p.aktif ? '' : ' (Nonaktif)'}</option>`
+      ).join('');
+      if (STATE.penilaianList.some(p => p.id === prev)) sel.value = prev;
+    }
+
+    // --- 1. FITUR POP-UP KATROL NILAI ---
+    function openKatrolModal() {
+      const kelas = document.getElementById('rekap-siswa-kelas').value;
+      if (!kelas) return showToast("Pilih kelas terlebih dahulu!");
+      if (STATE.penilaianList.length === 0) return showToast("Belum ada penilaian yang dibuat!");
+
+      document.getElementById('katrol-kelas-info').textContent = `Kelas ${kelas}`;
+      const sel = document.getElementById('katrol-ujian-select');
+      const currentAiUjian = document.getElementById('rekap-ai-ujian')?.value;
+      sel.innerHTML = STATE.penilaianList.map(p => `<option value="${p.id}">${p.namaUjian}</option>`).join('');
+      if (currentAiUjian && STATE.penilaianList.some(p => p.id === currentAiUjian)) {
+        sel.value = currentAiUjian;
+      }
+
+      setKatrolMode('angka');
+      document.getElementById('modal-katrol-nilai').classList.remove('hidden');
+    }
+
+    function closeKatrolModal() {
+      document.getElementById('modal-katrol-nilai').classList.add('hidden');
+    }
+
+    function setKatrolMode(mode) {
+      STATE.katrolMode = mode;
+      const isAngka = mode === 'angka';
+      document.getElementById('tab-katrol-angka').className = isAngka
+        ? "py-2 rounded-lg bg-white dark:bg-slate-800 text-amber-600 shadow-xs"
+        : "py-2 rounded-lg text-slate-500 dark:text-slate-300";
+      document.getElementById('tab-katrol-huruf').className = !isAngka
+        ? "py-2 rounded-lg bg-white dark:bg-slate-800 text-amber-600 shadow-xs"
+        : "py-2 rounded-lg text-slate-500 dark:text-slate-300";
+
+      document.getElementById('panel-katrol-angka').classList.toggle('hidden', !isAngka);
+      document.getElementById('panel-katrol-huruf').classList.toggle('hidden', isAngka);
+      updateKatrolPreview();
+    }
+
+    function computeKatrolEntries() {
+      const kelas = document.getElementById('rekap-siswa-kelas').value;
+      const ujianId = document.getElementById('katrol-ujian-select').value;
+      const students = STATE.siswa.filter(s => s.status === 'Aktif' && s.kelas === kelas);
+
+      const rawRecords = students.map(s => {
+        const found = STATE.nilaiList.find(n => n.penilaianId === ujianId && n.kelas === kelas && n.nis === s.nis);
+        return {
+          nis: s.nis,
+          nama: s.nama,
+          oldVal: found && found.nilai !== '' ? found.nilai : ''
+        };
+      });
+
+      if (STATE.katrolMode === 'angka') {
+        const targetMin = Number(document.getElementById('katrol-min').value);
+        const targetMax = Number(document.getElementById('katrol-max').value);
+        const numericVals = rawRecords.map(r => Number(r.oldVal)).filter(v => !isNaN(v) && v !== 0 || r.oldVal === 0 || r.oldVal === '0');
+        const actualMin = numericVals.length ? Math.min(...numericVals) : 0;
+        const actualMax = numericVals.length ? Math.max(...numericVals) : 100;
+
+        return rawRecords.map(r => {
+          if (r.oldVal === '' || isNaN(Number(r.oldVal))) {
+            return { ...r, newVal: r.oldVal };
+          }
+          const num = Number(r.oldVal);
+          let scaled;
+          if (actualMax === actualMin) {
+            scaled = targetMax;
+          } else {
+            scaled = targetMin + ((num - actualMin) / (actualMax - actualMin)) * (targetMax - targetMin);
+          }
+          return { ...r, newVal: Math.round(scaled * 10) / 10 };
+        });
+      } else {
+        const mapHuruf = {
+          A: Number(document.getElementById('kh-A').value) || 92,
+          B: Number(document.getElementById('kh-B').value) || 83,
+          C: Number(document.getElementById('kh-C').value) || 75,
+          D: Number(document.getElementById('kh-D').value) || 65,
+          E: Number(document.getElementById('kh-E').value) || 55
+        };
+
+        return rawRecords.map(r => {
+          if (r.oldVal === '') return { ...r, newVal: '' };
+          const str = String(r.oldVal).trim().toUpperCase();
+          const baseLetter = str.charAt(0);
+          if (mapHuruf[baseLetter] !== undefined && isNaN(Number(str))) {
+            let bonus = 0;
+            if (str.includes('+')) bonus = 2;
+            if (str.includes('-')) bonus = -2;
+            const converted = Math.min(100, Math.max(0, mapHuruf[baseLetter] + bonus));
+            return { ...r, newVal: converted };
+          }
+          return { ...r, newVal: r.oldVal };
+        });
+      }
+    }
+
+    function updateKatrolPreview() {
+      const computed = computeKatrolEntries();
+      const box = document.getElementById('katrol-preview-box');
+      const withScore = computed.filter(c => c.oldVal !== '');
+
+      if (withScore.length === 0) {
+        box.innerHTML = `<div class="p-3 text-center text-slate-400">Belum ada nilai pada ujian & kelas ini untuk dikatrol.</div>`;
+        return;
+      }
+
+      box.innerHTML = withScore.map(item => `
+        <div class="px-3 py-1.5 flex items-center justify-between">
+          <span class="truncate pr-2 font-medium">${item.nama}</span>
+          <span class="shrink-0 font-bold">
+            <span class="text-slate-400">${item.oldVal}</span>
+            <i class="fa-solid fa-arrow-right mx-1 text-[9px] text-amber-500"></i>
+            <span class="text-emerald-600 dark:text-emerald-400">${item.newVal}</span>
+          </span>
+        </div>
+      `).join('');
+    }
+
+    async function applyKatrolNilai() {
+      const kelas = document.getElementById('rekap-siswa-kelas').value;
+      const ujianId = document.getElementById('katrol-ujian-select').value;
+      const computed = computeKatrolEntries();
+      const entries = computed
+        .filter(c => c.newVal !== '' && c.newVal !== null && c.newVal !== undefined)
+        .map(c => ({ nis: c.nis, nilai: c.newVal }));
+
+      if (entries.length === 0) return showToast("Tidak ada nilai yang bisa dikatrol!");
+
+      STATE.nilaiList = STATE.nilaiList.filter(n => !(n.penilaianId === ujianId && n.kelas === kelas));
+      entries.forEach(e => STATE.nilaiList.push({ penilaianId: ujianId, kelas, nis: e.nis, nilai: e.nilai }));
+      saveCache();
+      renderRekapSiswaTable();
+      closeKatrolModal();
+      showToast("Katrol nilai berhasil diterapkan!");
+
+      const res = await apiCall({
+        action: 'saveNilaiBatch',
+        tapel: STATE.activeTapel,
+        penilaianId: ujianId,
+        kelas,
+        entries
+      });
+      if (res.status === 'ok') {
+        STATE.nilaiList = res.nilaiList;
+        saveCache();
+        renderRekapSiswaTable();
+      }
+    }
+
+    // --- 2. FITUR IMPOR NILAI DARI GAMBAR (AI OCR) ---
+    function triggerAiGradeUpload() {
+      const ujianId = document.getElementById('rekap-ai-ujian').value;
+      const kelas = document.getElementById('rekap-siswa-kelas').value;
+      if (!ujianId) return showToast("Pilih jenis ujian terlebih dahulu!");
+      if (!kelas) return showToast("Pilih kelas terlebih dahulu!");
+
+      if (!STATE.config.GEMINI_API_KEY) {
+        const keyInput = prompt("Masukkan Gemini API Key Anda untuk mengaktifkan pembacaan gambar AI (tersimpan otomatis):");
+        if (!keyInput || !keyInput.trim()) return showToast("Gemini API Key diperlukan untuk fitur ini.");
+        STATE.config.GEMINI_API_KEY = keyInput.trim();
+        saveCache();
+        apiCall({ action: 'saveConfig', updates: { GEMINI_API_KEY: STATE.config.GEMINI_API_KEY } });
+      }
+
+      document.getElementById('rekap-ai-image-input').click();
+    }
+
+    function compressImageToBase64(file, maxDim = 1400) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            resolve({
+              base64: dataUrl.split(',')[1],
+              mimeType: 'image/jpeg'
+            });
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleAiGradeImageUpload(event) {
+      const file = event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+
+      const kelas = document.getElementById('rekap-siswa-kelas').value;
+      const ujianId = document.getElementById('rekap-ai-ujian').value;
+      const ujianObj = STATE.penilaianList.find(p => p.id === ujianId);
+      const students = STATE.siswa.filter(s => s.status === 'Aktif' && s.kelas === kelas);
+
+      const btn = document.getElementById('btn-ai-upload');
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> AI Membaca Gambar...`;
+
+      try {
+        const compressed = await compressImageToBase64(file);
+        const res = await apiCall({
+          action: 'parseNilaiImage',
+          geminiApiKey: STATE.config.GEMINI_API_KEY,
+          imageBase64: compressed.base64,
+          mimeType: compressed.mimeType,
+          students: students.map(s => ({ nis: s.nis, nama: s.nama }))
+        });
+
+        if (res.status !== 'ok') {
+          showToast(res.message || "Gagal membaca gambar.");
+          return;
+        }
+
+        const aiMap = {};
+        (res.results || []).forEach(item => {
+          if (item.nis) aiMap[String(item.nis).trim()] = item.nilai;
+        });
+
+        STATE.aiParsedGrades = students.map((s, idx) => ({
+          no: idx + 1,
+          nis: s.nis,
+          nama: s.nama,
+          nilai: aiMap[s.nis] !== undefined ? aiMap[s.nis] : ''
+        }));
+
+        document.getElementById('ai-grades-subtitle').textContent =
+          `Kelas ${kelas} • Ujian: ${ujianObj ? ujianObj.namaUjian : ujianId}`;
+        renderAiGradesPreviewList();
+        document.getElementById('modal-ai-grades').classList.remove('hidden');
+      } catch (err) {
+        showToast("Terjadi kesalahan saat memproses gambar.");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
+
+    function renderAiGradesPreviewList() {
+      const container = document.getElementById('ai-grades-preview-list');
+      container.innerHTML = STATE.aiParsedGrades.map((row, idx) => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-700/50 border border-slate-200/70 dark:border-slate-600">
+          <div class="min-w-0 flex-1">
+            <div class="font-bold truncate"><span class="text-slate-400 mr-1">${row.no}.</span>${row.nama}</div>
+            <div class="text-[10px] text-slate-400">NIS: ${row.nis}</div>
+          </div>
+          <input type="text" value="${row.nilai}"
+            oninput="STATE.aiParsedGrades[${idx}].nilai=this.value"
+            placeholder="-"
+            class="w-20 px-2 py-1.5 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-500 text-center font-bold text-sm" />
+        </div>
+      `).join('');
+    }
+
+    function closeAiGradesModal() {
+      document.getElementById('modal-ai-grades').classList.add('hidden');
+    }
+
+    async function saveAiExtractedGrades() {
+      const kelas = document.getElementById('rekap-siswa-kelas').value;
+      const ujianId = document.getElementById('rekap-ai-ujian').value;
+      if (!kelas || !ujianId) return;
+
+      // Gabungkan dengan nilai yang sudah ada jika di foto ada siswa yang kosong
+      const mergedMap = {};
+      STATE.nilaiList
+        .filter(n => n.penilaianId === ujianId && n.kelas === kelas)
+        .forEach(n => { mergedMap[n.nis] = n.nilai; });
+
+      STATE.aiParsedGrades.forEach(item => {
+        const val = String(item.nilai ?? '').trim();
+        if (val !== '') {
+          mergedMap[item.nis] = isNaN(Number(val)) ? val : Number(val);
+        }
+      });
+
+      const entries = Object.keys(mergedMap).map(nis => ({ nis, nilai: mergedMap[nis] }));
+
+      STATE.nilaiList = STATE.nilaiList.filter(n => !(n.penilaianId === ujianId && n.kelas === kelas));
+      entries.forEach(e => STATE.nilaiList.push({ penilaianId: ujianId, kelas, nis: e.nis, nilai: e.nilai }));
+      saveCache();
+      renderRekapSiswaTable();
+      closeAiGradesModal();
+      showToast("Nilai hasil AI berhasil dimasukkan!");
+
+      const res = await apiCall({
+        action: 'saveNilaiBatch',
+        tapel: STATE.activeTapel,
+        penilaianId: ujianId,
+        kelas,
+        entries
+      });
+      if (res.status === 'ok') {
+        STATE.nilaiList = res.nilaiList;
+        saveCache();
+        renderRekapSiswaTable();
+      }
+    }
+
     function buildRekapSiswaData(kelas) {
       const students = STATE.siswa.filter(s => s.status === 'Aktif' && s.kelas === kelas);
       const totalPertemuan = STATE.jurnal.filter(j => j.kelas === kelas).length;
@@ -2056,7 +2589,7 @@
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
     }
 
-    // ==================== EXPORT JURNAL (.XLSX BER-BORDER KOTAK) ====================
+    // ==================== EXPORT JURNAL (.XLSX) ====================
     function toggleExportRange() {
       const mode = document.getElementById('exp-mode').value;
       document.getElementById('exp-bulan-box').classList.toggle('hidden', mode !== 'bulanan');
@@ -2385,7 +2918,7 @@
       const keys = [
         'NAMA_GURU', 'NIP_GURU', 'NAMA_KEPSEK', 'NIP_KEPSEK', 'NAMA_SEKOLAH', 'KOTA_TTD',
         'MAPEL_DEFAULT', 'SEMESTER_AKTIF', 'APP_TITLE', 'APP_SUBTITLE',
-        'LOGO_URL', 'FAVICON_URL',
+        'LOGO_URL', 'FAVICON_URL', 'GEMINI_API_KEY',
         'BG_MODE', 'BG_GRAD_1', 'BG_GRAD_2', 'BG_GRAD_DIR', 'BG_IMAGE_URL', 'BG_IMAGE_OPACITY',
         'PASSWORD'
       ];
@@ -2423,7 +2956,7 @@
       populateClassSelectors();
       onDateOrClassChange();
       renderSetNilaiList();
-      renderRekapSiswaTable();
+      initRekapSiswaView();
       renderPeringkatAbsen();
       renderRekapTab();
       renderExportPreview();
