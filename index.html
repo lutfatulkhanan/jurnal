@@ -35,7 +35,6 @@
     #sidebar-drawer { transition: transform 0.2s ease-out; will-change: transform; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    /* Optimasi ringan untuk HP spek rendah: hanya merender baris yang terlihat di layar */
     #siswa-absen-list > div,
     #input-nilai-siswa-list > div,
     #admin-siswa-list > div,
@@ -332,7 +331,7 @@
       </button>
     </main>
 
-    <!-- ==================== VIEW 4: REKAP SISWA (HSIATBD + NILAI + KATROL + AI IMPOR GAMBAR) ==================== -->
+    <!-- ==================== VIEW 4: REKAP SISWA (HSIATBD + NILAI + KATROL + AI IMPOR MULTI-KOLOM) ==================== -->
     <main id="view-rekap-siswa" class="hidden p-3 space-y-3">
       <div class="bg-white dark:bg-slate-800 rounded-2xl p-3.5 shadow-sm border border-slate-200 dark:border-slate-700 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
@@ -351,26 +350,21 @@
           </div>
         </div>
 
-        <!-- PANEL IMPOR NILAI DARI GAMBAR (AI OCR) -->
+        <!-- PANEL IMPOR NILAI DARI GAMBAR MULTI-KOLOM (AI OCR) -->
         <div class="pt-2.5 border-t border-slate-200 dark:border-slate-700 space-y-2">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-brand-700 dark:text-teal-400 flex items-center gap-1.5">
-            <i class="fa-solid fa-camera"></i> Impor Nilai dari Gambar / Foto (AI)
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div>
-              <label class="text-[11px] font-semibold text-slate-500 block mb-1">1. Pilih Jenis Ujian Tujuan</label>
-              <select id="rekap-ai-ujian"
-                class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-xs font-bold"></select>
+          <div class="flex items-center justify-between">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-brand-700 dark:text-teal-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-camera"></i> Impor Nilai dari Gambar / Foto (AI Multi-Kolom)
             </div>
-            <div>
-              <label class="text-[11px] font-semibold text-slate-500 block mb-1">2. Impor Nilai (Upload Gambar)</label>
-              <input type="file" id="rekap-ai-image-input" accept="image/*" class="hidden" onchange="handleAiGradeImageUpload(event)" />
-              <button onclick="triggerAiGradeUpload()" id="btn-ai-upload"
-                class="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow flex items-center justify-center gap-1.5 active:scale-98 transition">
-                <i class="fa-solid fa-cloud-arrow-up"></i> Upload Gambar Daftar Nilai
-              </button>
-            </div>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 font-semibold">
+              Bisa 1 s.d. Banyak Kolom
+            </span>
           </div>
+          <input type="file" id="rekap-ai-image-input" accept="image/*" class="hidden" onchange="handleAiGradeImageUpload(event)" />
+          <button onclick="triggerAiGradeUpload()" id="btn-ai-upload"
+            class="w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow flex items-center justify-center gap-1.5 active:scale-98 transition">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Upload Gambar Daftar Nilai (Atur Penempatan Kolom)
+          </button>
         </div>
 
         <p class="text-[11px] text-slate-500">
@@ -788,27 +782,34 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL PRATINJAU HASIL AI OCR NILAI ==================== -->
-  <div id="modal-ai-grades" class="fixed inset-0 z-50 bg-slate-950/70 hidden flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white dark:bg-slate-800 rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-3 text-xs">
-      <div class="flex items-center justify-between">
+  <!-- ==================== MODAL PRATINJAU HASIL AI OCR NILAI MULTI-KOLOM ==================== -->
+  <div id="modal-ai-grades" class="fixed inset-0 z-50 bg-slate-950/70 hidden flex items-center justify-center p-3">
+    <div class="w-full max-w-2xl bg-white dark:bg-slate-800 rounded-3xl p-4 sm:p-5 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-3 text-xs">
+      <div class="flex items-center justify-between gap-2">
         <div>
           <h3 class="text-sm font-bold text-indigo-600 dark:text-indigo-400">
-            <i class="fa-solid fa-robot mr-1"></i>Hasil Pembacaan Nilai AI
+            <i class="fa-solid fa-robot mr-1"></i>Hasil Pembacaan Nilai AI (Multi-Kolom)
           </h3>
-          <p id="ai-grades-subtitle" class="text-[11px] text-slate-500">Periksa kembali sebelum disimpan</p>
+          <p id="ai-grades-subtitle" class="text-[11px] text-slate-500">Atur penempatan kolom tujuan pada setiap header tabel di bawah</p>
         </div>
-        <button onclick="closeAiGradesModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center">
+        <button onclick="closeAiGradesModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-700 flex items-center justify-center shrink-0">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <div id="ai-grades-preview-list" class="max-h-72 overflow-y-auto space-y-1.5 pr-1"></div>
+      <div class="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200 dark:border-indigo-800 text-[11px] text-indigo-800 dark:text-indigo-200">
+        <i class="fa-solid fa-circle-info mr-1"></i>Pilih jenis ujian tujuan di atas masing-masing kolom. Pilih <b>"-- Abaikan --"</b> jika kolom tidak ingin dimasukkan.
+      </div>
+
+      <!-- TABEL MULTI-KOLOM DENGAN DROPDOWN PEMETAAN HEADER -->
+      <div class="max-h-80 overflow-auto rounded-2xl border border-slate-200 dark:border-slate-700">
+        <table id="ai-grades-table" class="w-full text-xs text-left border-collapse"></table>
+      </div>
 
       <div class="flex gap-2 pt-1">
         <button onclick="closeAiGradesModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 font-bold">Batal</button>
         <button onclick="saveAiExtractedGrades()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow">
-          Masukkan ke Rekap Nilai
+          Masukkan Semua Kolom Terpilih
         </button>
       </div>
     </div>
@@ -901,7 +902,7 @@
 
   <script>
     // ==================== KONFIGURASI URL BACKEND & IKON DEFAULT ====================
-    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxzLC6XJPKQSjqzmN8h8wP2eIMM2qPctq0lcnPPPoYoNJJDuud0LpBFMT3l-lywAVBC/exec";
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwxy78FxreJFfnmbGlnoTqe8WVyj3p-5kWwLzyfXt-xMqLsKbQVQF3SLxDfEE3QX_8/exec";
     const DEFAULT_APP_ICON = "https://cdn-icons-png.flaticon.com/512/3135/3135715.png";
 
     const STORAGE_KEY = "JURNAL_GURU_CACHE_V2";
@@ -942,7 +943,7 @@
       lastCopiedJurnal: null,
       peringkatTab: 'ALL',
       katrolMode: 'angka',
-      aiParsedGrades: []
+      aiMultiData: { columns: [], columnTargets: [], rows: [] }
     };
 
     // ==================== HELPER KONVERSI URL GOOGLE DRIVE ====================
@@ -1132,7 +1133,7 @@
       document.getElementById('apple-touch-icon-link').href = fav;
     }
 
-    // ==================== PWA MANIFEST ULTRA-RINGAN (TANPA CANVAS BASE64 BERAT) ====================
+    // ==================== PWA MANIFEST ULTRA-RINGAN ====================
     let _pwaInitializedKey = "";
     function setupPWA(title, iconUrl) {
       const cleanIcon = formatImageUrl(iconUrl);
@@ -1803,28 +1804,13 @@
       initInputNilaiView(ujianId, kelas);
     }
 
-    // ==================== REKAP SISWA + POP-UP KATROL + AI IMPOR GAMBAR ====================
+    // ==================== REKAP SISWA + POP-UP KATROL + AI IMPOR MULTI-KOLOM ====================
     function initRekapSiswaView() {
-      populateRekapUjianSelector();
       renderRekapSiswaTable();
     }
 
     function onRekapKelasChange() {
       renderRekapSiswaTable();
-    }
-
-    function populateRekapUjianSelector() {
-      const sel = document.getElementById('rekap-ai-ujian');
-      if (!sel) return;
-      const prev = sel.value;
-      if (STATE.penilaianList.length === 0) {
-        sel.innerHTML = `<option value="">(Buat penilaian dulu di Set Penilaian)</option>`;
-        return;
-      }
-      sel.innerHTML = STATE.penilaianList.map(p =>
-        `<option value="${p.id}">${p.namaUjian}${p.aktif ? '' : ' (Nonaktif)'}</option>`
-      ).join('');
-      if (STATE.penilaianList.some(p => p.id === prev)) sel.value = prev;
     }
 
     // --- 1. FITUR POP-UP KATROL NILAI ---
@@ -1835,11 +1821,7 @@
 
       document.getElementById('katrol-kelas-info').textContent = `Kelas ${kelas}`;
       const sel = document.getElementById('katrol-ujian-select');
-      const currentAiUjian = document.getElementById('rekap-ai-ujian')?.value;
       sel.innerHTML = STATE.penilaianList.map(p => `<option value="${p.id}">${p.namaUjian}</option>`).join('');
-      if (currentAiUjian && STATE.penilaianList.some(p => p.id === currentAiUjian)) {
-        sel.value = currentAiUjian;
-      }
 
       setKatrolMode('angka');
       document.getElementById('modal-katrol-nilai').classList.remove('hidden');
@@ -1976,12 +1958,11 @@
       }
     }
 
-    // --- 2. FITUR IMPOR NILAI DARI GAMBAR (AI OCR) ---
+    // --- 2. FITUR IMPOR NILAI DARI GAMBAR MULTI-KOLOM (AI OCR) ---
     function triggerAiGradeUpload() {
-      const ujianId = document.getElementById('rekap-ai-ujian').value;
       const kelas = document.getElementById('rekap-siswa-kelas').value;
-      if (!ujianId) return showToast("Pilih jenis ujian terlebih dahulu!");
       if (!kelas) return showToast("Pilih kelas terlebih dahulu!");
+      if (STATE.penilaianList.length === 0) return showToast("Buat jenis penilaian dulu di menu Set Penilaian!");
 
       if (!STATE.config.GEMINI_API_KEY) {
         const keyInput = prompt("Masukkan Gemini API Key Anda untuk mengaktifkan pembacaan gambar AI (tersimpan otomatis):");
@@ -1994,7 +1975,7 @@
       document.getElementById('rekap-ai-image-input').click();
     }
 
-    function compressImageToBase64(file, maxDim = 1280) {
+    function compressImageToBase64(file, maxDim = 1400) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -2016,7 +1997,7 @@
             canvas.height = h;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
-            const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
             resolve({
               base64: dataUrl.split(',')[1],
               mimeType: 'image/jpeg'
@@ -2030,20 +2011,37 @@
       });
     }
 
+    function guessDefaultPenilaianForHeader(headerLabel, colIdx) {
+      const cleanHdr = String(headerLabel || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (cleanHdr) {
+        const exact = STATE.penilaianList.find(p =>
+          String(p.namaUjian || '').toLowerCase().replace(/[^a-z0-9]/g, '') === cleanHdr
+        );
+        if (exact) return exact.id;
+
+        const partial = STATE.penilaianList.find(p => {
+          const pClean = String(p.namaUjian || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+          return pClean && (pClean.includes(cleanHdr) || cleanHdr.includes(pClean));
+        });
+        if (partial) return partial.id;
+      }
+      // Fallback urutan kolom jika jumlah ujian mencukupi
+      if (STATE.penilaianList[colIdx]) return STATE.penilaianList[colIdx].id;
+      return '';
+    }
+
     async function handleAiGradeImageUpload(event) {
       const file = event.target.files[0];
       event.target.value = '';
       if (!file) return;
 
       const kelas = document.getElementById('rekap-siswa-kelas').value;
-      const ujianId = document.getElementById('rekap-ai-ujian').value;
-      const ujianObj = STATE.penilaianList.find(p => p.id === ujianId);
       const students = STATE.siswa.filter(s => s.status === 'Aktif' && s.kelas === kelas);
 
       const btn = document.getElementById('btn-ai-upload');
       const origHtml = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> AI Membaca Gambar...`;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> AI Membaca Tabel Nilai...`;
 
       try {
         const compressed = await compressImageToBase64(file);
@@ -2060,21 +2058,38 @@
           return;
         }
 
+        const detectedCols = Array.isArray(res.columns) && res.columns.length > 0 ? res.columns : ['Kolom 1'];
+        const columnTargets = detectedCols.map((colName, idx) => guessDefaultPenilaianForHeader(colName, idx));
+
         const aiMap = {};
         (res.results || []).forEach(item => {
-          if (item.nis) aiMap[String(item.nis).trim()] = item.nilai;
+          if (item.nis) {
+            aiMap[String(item.nis).trim()] = Array.isArray(item.scores)
+              ? item.scores
+              : [item.nilai !== undefined ? String(item.nilai) : ''];
+          }
         });
 
-        STATE.aiParsedGrades = students.map((s, idx) => ({
-          no: idx + 1,
-          nis: s.nis,
-          nama: s.nama,
-          nilai: aiMap[s.nis] !== undefined ? aiMap[s.nis] : ''
-        }));
+        const mergedRows = students.map((s, idx) => {
+          const rawScores = aiMap[s.nis] || [];
+          const scores = detectedCols.map((_, cIdx) => rawScores[cIdx] !== undefined ? String(rawScores[cIdx]) : '');
+          return {
+            no: idx + 1,
+            nis: s.nis,
+            nama: s.nama,
+            scores
+          };
+        });
+
+        STATE.aiMultiData = {
+          columns: detectedCols,
+          columnTargets,
+          rows: mergedRows
+        };
 
         document.getElementById('ai-grades-subtitle').textContent =
-          `Kelas ${kelas} • Ujian: ${ujianObj ? ujianObj.namaUjian : ujianId}`;
-        renderAiGradesPreviewList();
+          `Kelas ${kelas} • Terdeteksi ${detectedCols.length} kolom nilai dari foto`;
+        renderAiGradesMultiTable();
         document.getElementById('modal-ai-grades').classList.remove('hidden');
       } catch (err) {
         showToast("Terjadi kesalahan saat memproses gambar.");
@@ -2084,20 +2099,68 @@
       }
     }
 
-    function renderAiGradesPreviewList() {
-      const container = document.getElementById('ai-grades-preview-list');
-      container.innerHTML = STATE.aiParsedGrades.map((row, idx) => `
-        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600">
-          <div class="min-w-0 flex-1">
-            <div class="font-bold truncate"><span class="text-slate-400 mr-1">${row.no}.</span>${row.nama}</div>
-            <div class="text-[10px] text-slate-400">NIS: ${row.nis}</div>
-          </div>
-          <input type="text" value="${row.nilai}"
-            oninput="STATE.aiParsedGrades[${idx}].nilai=this.value"
-            placeholder="-"
-            class="w-20 px-2 py-1.5 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-500 text-center font-bold text-sm" />
-        </div>
-      `).join('');
+    function renderAiGradesMultiTable() {
+      const { columns, columnTargets, rows } = STATE.aiMultiData;
+      const table = document.getElementById('ai-grades-table');
+
+      const colHeaders = columns.map((colName, cIdx) => {
+        const selectedTarget = columnTargets[cIdx] || '';
+        const optionsHtml = [
+          `<option value="">-- Abaikan --</option>`,
+          ...STATE.penilaianList.map(p =>
+            `<option value="${p.id}" ${p.id === selectedTarget ? 'selected' : ''}>→ ${p.namaUjian}</option>`
+          )
+        ].join('');
+
+        return `
+          <th class="p-2 bg-indigo-50 dark:bg-indigo-950/60 border-l border-slate-200 dark:border-slate-700 min-w-[125px] align-top">
+            <div class="text-[10px] font-bold text-slate-500 dark:text-slate-400 truncate mb-1" title="Header di foto: ${colName}">
+              Foto: <span class="text-indigo-700 dark:text-indigo-300">${colName}</span>
+            </div>
+            <select onchange="STATE.aiMultiData.columnTargets[${cIdx}]=this.value"
+              class="w-full px-2 py-1.5 rounded-lg bg-white dark:bg-slate-700 border border-indigo-300 dark:border-indigo-600 text-[11px] font-bold text-slate-800 dark:text-white focus:outline-none">
+              ${optionsHtml}
+            </select>
+          </th>
+        `;
+      }).join('');
+
+      const thead = `
+        <thead class="sticky top-0 z-20 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+          <tr>
+            <th class="px-2 py-2 sticky left-0 bg-slate-100 dark:bg-slate-800 z-30 text-slate-500">No</th>
+            <th class="px-2.5 py-2 sticky left-7 bg-slate-100 dark:bg-slate-800 z-30 min-w-[140px]">Nama Siswa</th>
+            ${colHeaders}
+          </tr>
+        </thead>
+      `;
+
+      const tbody = rows.map((row, rIdx) => {
+        const scoreCells = columns.map((_, cIdx) => {
+          const val = row.scores[cIdx] !== undefined ? row.scores[cIdx] : '';
+          return `
+            <td class="p-1.5 border-l border-slate-100 dark:border-slate-700 text-center">
+              <input type="text" value="${val}"
+                oninput="STATE.aiMultiData.rows[${rIdx}].scores[${cIdx}]=this.value"
+                placeholder="-"
+                class="w-16 px-1.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-center font-bold text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            </td>
+          `;
+        }).join('');
+
+        return `
+          <tr class="border-b border-slate-100 dark:border-slate-700">
+            <td class="px-2 py-1.5 sticky left-0 bg-white dark:bg-slate-800 text-slate-400">${row.no}</td>
+            <td class="px-2.5 py-1.5 sticky left-7 bg-white dark:bg-slate-800 font-semibold whitespace-nowrap">
+              <div>${row.nama}</div>
+              <div class="text-[9px] text-slate-400 font-normal">NIS: ${row.nis}</div>
+            </td>
+            ${scoreCells}
+          </tr>
+        `;
+      }).join('');
+
+      table.innerHTML = thead + `<tbody>${tbody}</tbody>`;
     }
 
     function closeAiGradesModal() {
@@ -2106,36 +2169,62 @@
 
     async function saveAiExtractedGrades() {
       const kelas = document.getElementById('rekap-siswa-kelas').value;
-      const ujianId = document.getElementById('rekap-ai-ujian').value;
-      if (!kelas || !ujianId) return;
+      if (!kelas) return;
 
-      const mergedMap = {};
-      STATE.nilaiList
-        .filter(n => n.penilaianId === ujianId && n.kelas === kelas)
-        .forEach(n => { mergedMap[n.nis] = n.nilai; });
+      const { columnTargets, rows } = STATE.aiMultiData;
 
-      STATE.aiParsedGrades.forEach(item => {
-        const val = String(item.nilai ?? '').trim();
-        if (val !== '') {
-          mergedMap[item.nis] = isNaN(Number(val)) ? val : Number(val);
-        }
+      // Cek apakah ada minimal 1 kolom yang dipilih tujuannya
+      const activeColIndices = columnTargets
+        .map((targetId, idx) => ({ targetId, idx }))
+        .filter(item => item.targetId !== '');
+
+      if (activeColIndices.length === 0) {
+        return showToast("Pilih minimal satu kolom tujuan terlebih dahulu!");
+      }
+
+      // Cegah duplikasi tujuan ujian yang sama dipilih oleh 2 kolom berbeda
+      const chosenIds = activeColIndices.map(x => x.targetId);
+      if (new Set(chosenIds).size !== chosenIds.length) {
+        return showToast("Satu jenis ujian tidak boleh dipilih untuk dua kolom sekaligus!");
+      }
+
+      const batches = [];
+
+      activeColIndices.forEach(({ targetId, idx }) => {
+        const mergedMap = {};
+        STATE.nilaiList
+          .filter(n => n.penilaianId === targetId && n.kelas === kelas)
+          .forEach(n => { mergedMap[n.nis] = n.nilai; });
+
+        rows.forEach(r => {
+          const val = String(r.scores[idx] ?? '').trim();
+          if (val !== '') {
+            mergedMap[r.nis] = isNaN(Number(val)) ? val : Number(val);
+          }
+        });
+
+        const entries = Object.keys(mergedMap).map(nis => ({ nis, nilai: mergedMap[nis] }));
+
+        // Perbarui STATE lokal
+        STATE.nilaiList = STATE.nilaiList.filter(n => !(n.penilaianId === targetId && n.kelas === kelas));
+        entries.forEach(e => STATE.nilaiList.push({ penilaianId: targetId, kelas, nis: e.nis, nilai: e.nilai }));
+
+        batches.push({
+          penilaianId: targetId,
+          kelas,
+          entries
+        });
       });
 
-      const entries = Object.keys(mergedMap).map(nis => ({ nis, nilai: mergedMap[nis] }));
-
-      STATE.nilaiList = STATE.nilaiList.filter(n => !(n.penilaianId === ujianId && n.kelas === kelas));
-      entries.forEach(e => STATE.nilaiList.push({ penilaianId: ujianId, kelas, nis: e.nis, nilai: e.nilai }));
       saveCache();
       renderRekapSiswaTable();
       closeAiGradesModal();
-      showToast("Nilai hasil AI berhasil dimasukkan!");
+      showToast(`${batches.length} kolom nilai berhasil dimasukkan!`);
 
       const res = await apiCall({
-        action: 'saveNilaiBatch',
+        action: 'saveNilaiMultiBatch',
         tapel: STATE.activeTapel,
-        penilaianId: ujianId,
-        kelas,
-        entries
+        batches
       });
       if (res.status === 'ok') {
         STATE.nilaiList = res.nilaiList;
