@@ -92,14 +92,22 @@
 
     <!-- SIDEBAR DRAWER -->
     <aside id="sidebar-drawer" class="fixed top-0 left-0 bottom-0 z-50 w-72 bg-white dark:bg-slate-800 shadow-2xl border-r border-slate-200 dark:border-slate-700 -translate-x-full flex flex-col">
-      <div class="p-4 bg-gradient-to-r from-brand-700 to-brand-600 text-white flex items-center justify-between">
-        <div class="flex items-center gap-2.5 min-w-0">
+      <div class="p-4 bg-gradient-to-r from-brand-700 to-brand-600 text-white flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
           <img id="side-logo" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
             onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135715.png'"
             class="w-11 h-11 rounded-xl bg-white object-cover object-top shrink-0 border border-white/30" alt="Logo">
-          <div class="truncate">
+          <div class="min-w-0 flex-1">
             <div id="side-guru" class="text-xs font-bold truncate">LUTFATUL KHANAN, S.Pd.</div>
-            <div class="text-[11px] text-teal-100">Tapel <span id="side-tapel">2026/2027</span></div>
+            <div class="flex items-center gap-1 mt-1">
+              <select id="side-periode-select" onchange="switchPeriode(this.value)"
+                class="bg-white/20 text-white text-[10px] font-bold rounded px-1.5 py-0.5 max-w-[125px] truncate focus:outline-none">
+              </select>
+              <button onclick="promptCreateSemester()" title="Buat File Sheet Semester Baru"
+                class="px-1.5 py-0.5 rounded bg-amber-400 hover:bg-amber-300 text-slate-900 text-[10px] font-extrabold shrink-0">
+                + Sem
+              </button>
+            </div>
           </div>
         </div>
         <button onclick="closeSidebar()" class="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
@@ -157,7 +165,7 @@
         <div class="truncate">
           <h1 id="header-page-title" class="text-sm font-bold truncate leading-tight">Home • Jurnal & Presensi</h1>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-            <span id="header-mapel-badge" class="font-semibold text-brand-600 dark:text-teal-400">Mata Pelajaran</span> • Tapel <span id="header-tapel">2026/2027</span>
+            <span id="header-mapel-badge" class="font-semibold text-brand-600 dark:text-teal-400">Mata Pelajaran</span> • <span id="header-periode">2026/2027 Ganjil</span>
           </p>
         </div>
       </div>
@@ -470,8 +478,8 @@
 
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="text-[11px] text-slate-500 block mb-1">Tahun Pelajaran (Arsip)</label>
-            <select id="exp-tapel" onchange="switchTapel(this.value)"
+            <label class="text-[11px] text-slate-500 block mb-1">Tahun & Semester (Arsip)</label>
+            <select id="exp-periode" onchange="switchPeriode(this.value)"
               class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-700 text-sm font-semibold"></select>
           </div>
           <div>
@@ -560,7 +568,7 @@
       <div id="admin-sub-kenaikan" class="hidden bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-700 space-y-3">
         <h3 class="text-sm font-bold text-amber-600"><i class="fa-solid fa-graduation-cap mr-1"></i>Proses Kenaikan Kelas & Tapel Baru</h3>
         <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-          Otomatis menaikkan kelas siswa aktif (<b>7 → 8</b>, <b>8 → 9</b>, <b>9 → LULUS</b>) dan membuat lembar kerja Tahun Pelajaran baru.
+          Otomatis menaikkan kelas siswa aktif (<b>7 → 8</b>, <b>8 → 9</b>, <b>9 → LULUS</b>) dan membuat <b>File Spreadsheet baru</b> untuk Tahun Pelajaran baru (Semester Ganjil).
         </p>
         <div>
           <label class="text-[11px] font-bold text-slate-500 block mb-1">Tahun Pelajaran Baru (YYYY_YYYY)</label>
@@ -577,6 +585,29 @@
       <!-- SUB-TAB: IDENTITAS, KOP & TAMPILAN -->
       <div id="admin-sub-setting" class="hidden bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-700 space-y-3 text-xs">
         <h3 class="text-sm font-bold text-brand-700 dark:text-teal-400">Identitas Sekolah, Kop & Tampilan</h3>
+
+        <!-- PILIHAN TAHUN & SEMESTER AKTIF (AUTO-UPDATE LIST + BUAT FILE BARU) -->
+        <div class="p-3 rounded-2xl bg-brand-50/70 dark:bg-teal-950/30 border border-brand-200 dark:border-teal-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-bold uppercase tracking-wider text-brand-800 dark:text-teal-300">
+              <i class="fa-solid fa-database mr-1"></i>Tahun Pelajaran & Semester Aktif
+            </label>
+            <span class="text-[10px] text-slate-500">1 File Sheet / Semester</span>
+          </div>
+          <div class="flex gap-2">
+            <select id="cfg-PERIODE_AKTIF" onchange="switchPeriode(this.value)"
+              class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-700 border border-brand-300 dark:border-slate-600 font-bold text-xs">
+            </select>
+            <button type="button" onclick="promptCreateSemester()"
+              class="px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs shrink-0 shadow-xs">
+              <i class="fa-solid fa-plus mr-1"></i>Semester Baru
+            </button>
+          </div>
+          <p class="text-[10px] text-slate-500 dark:text-slate-400">
+            * Daftar otomatis ter-update saat Anda membuat semester baru atau naik kelas. Pilih periode lama kapan saja untuk melihat arsip.
+          </p>
+        </div>
+
         <div class="grid grid-cols-2 gap-2">
           <div><label class="text-slate-500">Nama Guru</label><input id="cfg-NAMA_GURU" class="w-full mt-0.5 px-2.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-700"></div>
           <div><label class="text-slate-500">NIP Guru</label><input id="cfg-NIP_GURU" class="w-full mt-0.5 px-2.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-700"></div>
@@ -584,8 +615,7 @@
           <div><label class="text-slate-500">NIP Kepsek</label><input id="cfg-NIP_KEPSEK" class="w-full mt-0.5 px-2.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-700"></div>
           <div><label class="text-slate-500">Nama Sekolah</label><input id="cfg-NAMA_SEKOLAH" class="w-full mt-0.5 px-2.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-700"></div>
           <div><label class="text-slate-500">Kota TTD</label><input id="cfg-KOTA_TTD" class="w-full mt-0.5 px-2.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-700"></div>
-          <div><label class="text-slate-500">Mapel Default</label><input id="cfg-MAPEL_DEFAULT" class="w-full mt-0.5 px-2.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-700"></div>
-          <div><label class="text-slate-500">Semester Aktif</label><input id="cfg-SEMESTER_AKTIF" class="w-full mt-0.5 px-2.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-700"></div>
+          <div class="col-span-2"><label class="text-slate-500">Mapel Default</label><input id="cfg-MAPEL_DEFAULT" class="w-full mt-0.5 px-2.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-700"></div>
         </div>
         <div><label class="text-slate-500">Judul Aplikasi</label><input id="cfg-APP_TITLE" class="w-full mt-0.5 px-2.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-700"></div>
         <div><label class="text-slate-500">Subjudul Login</label><input id="cfg-APP_SUBTITLE" class="w-full mt-0.5 px-2.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-700"></div>
@@ -902,10 +932,10 @@
 
   <script>
     // ==================== KONFIGURASI URL BACKEND & IKON DEFAULT ====================
-    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbwxy78FxreJFfnmbGlnoTqe8WVyj3p-5kWwLzyfXt-xMqLsKbQVQF3SLxDfEE3QX_8/exec";
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzGZG1e0Sis6nrcsncwzr8-IGI4F9d1Q30axD6Mxju4m4U36OfF405r8G-K9m6kvI_G/exec";
     const DEFAULT_APP_ICON = "https://cdn-icons-png.flaticon.com/512/3135/3135715.png";
 
-    const STORAGE_KEY = "JURNAL_GURU_CACHE_V2";
+    const STORAGE_KEY = "JURNAL_GURU_CACHE_V3";
     const STATUS_CODES = [
       { code: 'H', label: 'H', activeClass: 'bg-emerald-600 text-white border-emerald-600' },
       { code: 'S', label: 'S', activeClass: 'bg-amber-500 text-white border-amber-500' },
@@ -929,10 +959,11 @@
       gasUrl: DEFAULT_GAS_URL,
       password: "",
       loggedIn: false,
-      activeTapel: "2026_2027",
-      tapelList: ["2026_2027"],
+      activePeriode: "2026_2027_Ganjil",
+      periodeList: ["2026_2027_Ganjil"],
       config: {},
       siswa: [],
+      allSiswaAdmin: null,
       jurnal: [],
       absensi: [],
       penilaianList: [],
@@ -945,6 +976,26 @@
       katrolMode: 'angka',
       aiMultiData: { columns: [], columnTargets: [], rows: [] }
     };
+
+    // ==================== HELPER FORMAT PERIODE (2026_2027_Ganjil -> 2026/2027 Ganjil) ====================
+    function formatPeriodeLabel(periode) {
+      if (!periode) return '';
+      const parts = String(periode).split('_');
+      if (parts.length >= 3) {
+        return `${parts[0]}/${parts[1]} ${parts.slice(2).join(' ')}`;
+      }
+      return periode.replace(/_/g, '/');
+    }
+
+    function getTapelFromPeriode(periode) {
+      const parts = String(periode || '').split('_');
+      return parts.length >= 2 ? `${parts[0]}/${parts[1]}` : periode;
+    }
+
+    function getSemesterFromPeriode(periode) {
+      const parts = String(periode || '').split('_');
+      return parts.length >= 3 ? parts.slice(2).join(' ') : (STATE.config.SEMESTER_AKTIF || '-');
+    }
 
     // ==================== HELPER KONVERSI URL GOOGLE DRIVE ====================
     function formatImageUrl(rawUrl, fallback = DEFAULT_APP_ICON) {
@@ -1035,7 +1086,10 @@
       if (viewKey === 'peringkat-absen') renderPeringkatAbsen();
       if (viewKey === 'rekap-absen') renderRekapTab();
       if (viewKey === 'export-jurnal') renderExportPreview();
-      if (viewKey === 'admin') renderAdminSiswaList();
+      if (viewKey === 'admin') {
+        renderAdminSiswaList();
+        loadAllSiswaAdminIfNeeded();
+      }
     }
 
     // ==================== DARK / LIGHT MODE & CUSTOM BACKGROUND ====================
@@ -1228,8 +1282,8 @@
       const toSave = {
         password: STATE.password,
         loggedIn: STATE.loggedIn,
-        activeTapel: STATE.activeTapel,
-        tapelList: STATE.tapelList,
+        activePeriode: STATE.activePeriode,
+        periodeList: STATE.periodeList,
         config: STATE.config,
         siswa: STATE.siswa,
         jurnal: STATE.jurnal,
@@ -1289,7 +1343,7 @@
     }
 
     async function syncBootFromServer(silent = false) {
-      const res = await apiCall({ action: 'boot', tapel: STATE.activeTapel });
+      const res = await apiCall({ action: 'boot', periode: STATE.activePeriode });
       if (res.status === 'ok') {
         applyBootData(res);
         saveCache();
@@ -1300,9 +1354,10 @@
 
     function applyBootData(res) {
       STATE.config = { ...STATE.config, ...(res.config || {}) };
-      STATE.activeTapel = res.config?.TAPEL_AKTIF || STATE.activeTapel;
-      STATE.tapelList = res.tapelList || [STATE.activeTapel];
+      STATE.activePeriode = res.activePeriode || res.config?.PERIODE_AKTIF || STATE.activePeriode;
+      STATE.periodeList = res.periodeList || [STATE.activePeriode];
       STATE.siswa = res.siswa || [];
+      STATE.allSiswaAdmin = null;
       STATE.jurnal = res.jurnal || [];
       STATE.absensi = res.absensi || [];
       STATE.penilaianList = res.penilaianList || [];
@@ -1315,6 +1370,24 @@
       applyBranding();
       populateClassSelectors();
       onDateOrClassChange();
+    }
+
+    function updatePeriodeDropdowns() {
+      const list = STATE.periodeList && STATE.periodeList.length ? STATE.periodeList : [STATE.activePeriode];
+      const optionsHtml = list.map(p =>
+        `<option value="${p}" ${p === STATE.activePeriode ? 'selected' : ''}>${formatPeriodeLabel(p)}</option>`
+      ).join('');
+
+      ['side-periode-select', 'cfg-PERIODE_AKTIF', 'exp-periode'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.innerHTML = optionsHtml;
+          el.value = STATE.activePeriode;
+        }
+      });
+
+      const headerPeriodeEl = document.getElementById('header-periode');
+      if (headerPeriodeEl) headerPeriodeEl.textContent = formatPeriodeLabel(STATE.activePeriode);
     }
 
     function applyBranding() {
@@ -1335,10 +1408,10 @@
       document.getElementById('apple-touch-icon-link').href = favicon;
 
       document.getElementById('side-guru').textContent = c.NAMA_GURU || "Guru";
-      document.getElementById('side-tapel').textContent = STATE.activeTapel.replace('_', '/');
-      document.getElementById('header-tapel').textContent = STATE.activeTapel.replace('_', '/');
       document.getElementById('header-mapel-badge').textContent = mapel;
       document.getElementById('home-mapel-input').value = mapel;
+
+      updatePeriodeDropdowns();
 
       document.getElementById('exp-tgl-ttd').value = todayIndo;
       document.getElementById('rekap-ttd-kota-tgl').value = todayIndo;
@@ -1353,7 +1426,7 @@
 
       Object.keys(c).forEach(k => {
         const el = document.getElementById('cfg-' + k);
-        if (el) el.value = c[k];
+        if (el && k !== 'PERIODE_AKTIF') el.value = c[k];
       });
 
       const bgModeEl = document.getElementById('cfg-BG_MODE');
@@ -1389,9 +1462,59 @@
       document.getElementById('exp-kelas').innerHTML = optsWithAll;
       document.getElementById('admin-filter-kelas').innerHTML = optsWithAll;
 
-      const selTapel = document.getElementById('exp-tapel');
-      selTapel.innerHTML = STATE.tapelList.map(t => `<option value="${t}">${t.replace('_', '/')}</option>`).join('');
-      selTapel.value = STATE.activeTapel;
+      updatePeriodeDropdowns();
+    }
+
+    // ==================== PINDAH & BUAT FILE SPREADSHEET SEMESTER BARU ====================
+    async function switchPeriode(periode) {
+      if (!periode) return;
+      STATE.activePeriode = periode;
+      updatePeriodeDropdowns();
+      showToast("Memuat file " + formatPeriodeLabel(periode) + "...");
+
+      const res = await apiCall({ action: 'boot', periode });
+      if (res.status === 'ok') {
+        applyBootData(res);
+        saveCache();
+        refreshAllViews();
+        showToast("Aktif: " + formatPeriodeLabel(periode));
+      } else {
+        showToast(res.message || "Gagal memuat semester");
+      }
+    }
+
+    async function promptCreateSemester() {
+      const parts = String(STATE.activePeriode).split('_');
+      let suggested = '2026_2027_Genap';
+      if (parts.length >= 3) {
+        const y1 = Number(parts[0]);
+        const y2 = Number(parts[1]);
+        const sem = parts[2].toLowerCase();
+        if (sem === 'ganjil') {
+          suggested = `${y1}_${y2}_Genap`;
+        } else {
+          suggested = `${y1 + 1}_${y2 + 1}_Ganjil`;
+        }
+      }
+
+      const rawInput = prompt(
+        "Buat File Google Sheet Baru untuk Semester:\n(Format: YYYY_YYYY_Ganjil atau YYYY_YYYY_Genap)",
+        suggested
+      );
+      if (!rawInput || !rawInput.trim()) return;
+
+      const cleanPeriode = rawInput.trim().replace(/\s+/g, '_').replace(/\//g, '_');
+      showToast("Membuat file Google Sheet baru...");
+
+      const res = await apiCall({ action: 'createNewSemester', newPeriode: cleanPeriode });
+      if (res.status === 'ok') {
+        applyBootData(res);
+        saveCache();
+        refreshAllViews();
+        showToast(res.message);
+      } else {
+        showToast(res.message || "Gagal membuat semester baru");
+      }
     }
 
     // ==================== HOME: MAPEL, JURNAL & ABSEN ====================
@@ -1587,7 +1710,7 @@
 
       const res = await apiCall({
         action: 'saveSession',
-        tapel: STATE.activeTapel,
+        periode: STATE.activePeriode,
         jurnal: jurnalObj,
         absensiList: nonHadirList
       });
@@ -1613,7 +1736,7 @@
       renderSetNilaiList();
       showToast("Penilaian ditambahkan!");
 
-      const res = await apiCall({ action: 'savePenilaianMaster', tapel: STATE.activeTapel, item });
+      const res = await apiCall({ action: 'savePenilaianMaster', periode: STATE.activePeriode, item });
       if (res.status === 'ok') {
         STATE.penilaianList = res.penilaianList;
         saveCache();
@@ -1628,7 +1751,7 @@
       saveCache();
       renderSetNilaiList();
 
-      const res = await apiCall({ action: 'savePenilaianMaster', tapel: STATE.activeTapel, item: target });
+      const res = await apiCall({ action: 'savePenilaianMaster', periode: STATE.activePeriode, item: target });
       if (res.status === 'ok') {
         STATE.penilaianList = res.penilaianList;
         saveCache();
@@ -1646,7 +1769,7 @@
       renderSetNilaiList();
       showToast("Penilaian berhasil dihapus!");
 
-      const res = await apiCall({ action: 'deletePenilaianMaster', tapel: STATE.activeTapel, id });
+      const res = await apiCall({ action: 'deletePenilaianMaster', periode: STATE.activePeriode, id });
       if (res.status === 'ok') {
         if (res.penilaianList) STATE.penilaianList = res.penilaianList;
         if (res.nilaiList) STATE.nilaiList = res.nilaiList;
@@ -1787,7 +1910,7 @@
 
       const res = await apiCall({
         action: 'saveNilaiBatch',
-        tapel: STATE.activeTapel,
+        periode: STATE.activePeriode,
         penilaianId: ujianId,
         kelas,
         entries
@@ -1946,7 +2069,7 @@
 
       const res = await apiCall({
         action: 'saveNilaiBatch',
-        tapel: STATE.activeTapel,
+        periode: STATE.activePeriode,
         penilaianId: ujianId,
         kelas,
         entries
@@ -2025,7 +2148,6 @@
         });
         if (partial) return partial.id;
       }
-      // Fallback urutan kolom jika jumlah ujian mencukupi
       if (STATE.penilaianList[colIdx]) return STATE.penilaianList[colIdx].id;
       return '';
     }
@@ -2173,7 +2295,6 @@
 
       const { columnTargets, rows } = STATE.aiMultiData;
 
-      // Cek apakah ada minimal 1 kolom yang dipilih tujuannya
       const activeColIndices = columnTargets
         .map((targetId, idx) => ({ targetId, idx }))
         .filter(item => item.targetId !== '');
@@ -2182,7 +2303,6 @@
         return showToast("Pilih minimal satu kolom tujuan terlebih dahulu!");
       }
 
-      // Cegah duplikasi tujuan ujian yang sama dipilih oleh 2 kolom berbeda
       const chosenIds = activeColIndices.map(x => x.targetId);
       if (new Set(chosenIds).size !== chosenIds.length) {
         return showToast("Satu jenis ujian tidak boleh dipilih untuk dua kolom sekaligus!");
@@ -2205,7 +2325,6 @@
 
         const entries = Object.keys(mergedMap).map(nis => ({ nis, nilai: mergedMap[nis] }));
 
-        // Perbarui STATE lokal
         STATE.nilaiList = STATE.nilaiList.filter(n => !(n.penilaianId === targetId && n.kelas === kelas));
         entries.forEach(e => STATE.nilaiList.push({ penilaianId: targetId, kelas, nis: e.nis, nilai: e.nilai }));
 
@@ -2223,7 +2342,7 @@
 
       const res = await apiCall({
         action: 'saveNilaiMultiBatch',
-        tapel: STATE.activeTapel,
+        periode: STATE.activePeriode,
         batches
       });
       if (res.status === 'ok') {
@@ -2323,7 +2442,7 @@
       const aoa = [
         ["REKAP KEHADIRAN & PENILAIAN SISWA"],
         [`${(c.NAMA_SEKOLAH || 'SEKOLAH').toUpperCase()} — KELAS ${kelas}`],
-        [`Mata Pelajaran: ${c.MAPEL_DEFAULT || '-'} | Tapel: ${STATE.activeTapel.replace('_', '/')} | Semester: ${c.SEMESTER_AKTIF || '-'}`],
+        [`Mata Pelajaran: ${c.MAPEL_DEFAULT || '-'} | Tapel: ${getTapelFromPeriode(STATE.activePeriode)} | Semester: ${getSemesterFromPeriode(STATE.activePeriode)}`],
         [],
         headerRow
       ];
@@ -2377,7 +2496,7 @@
 
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, `Rekap_${kelas}`);
-      XLSX.writeFile(wb, `Rekap_Siswa_${kelas}_${STATE.activeTapel}.xlsx`);
+      XLSX.writeFile(wb, `Rekap_Siswa_${kelas}_${STATE.activePeriode}.xlsx`);
     }
 
     // ==================== PERINGKAT KETIDAKHADIRAN ====================
@@ -2558,7 +2677,7 @@
       const aoa = [
         ["PERINGKAT KETIDAKHADIRAN SISWA"],
         [`${(c.NAMA_SEKOLAH || 'SEKOLAH').toUpperCase()} — ${kelasFilter === 'ALL' ? 'SEMUA KELAS' : 'KELAS ' + kelasFilter}`],
-        [`Kategori: ${tabLabel} | Mapel: ${c.MAPEL_DEFAULT || '-'} | Tapel: ${STATE.activeTapel.replace('_', '/')}`],
+        [`Kategori: ${tabLabel} | Mapel: ${c.MAPEL_DEFAULT || '-'} | Periode: ${formatPeriodeLabel(STATE.activePeriode)}`],
         [],
         ["NO", "NIS", "NAMA SISWA", "KELAS", "KATEGORI", "JUMLAH", "RINCIAN HARI, TANGGAL & JAM KE-"]
       ];
@@ -2616,7 +2735,7 @@
 
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "Peringkat_Absen");
-      XLSX.writeFile(wb, `Peringkat_Ketidakhadiran_${STATE.peringkatTab}_${kelasFilter}_${STATE.activeTapel}.xlsx`);
+      XLSX.writeFile(wb, `Peringkat_Ketidakhadiran_${STATE.peringkatTab}_${kelasFilter}_${STATE.activePeriode}.xlsx`);
     }
 
     // ==================== REKAP TIDAK HADIR HARIAN ====================
@@ -2663,13 +2782,6 @@
       document.getElementById('exp-range-box').classList.toggle('hidden', mode === 'bulanan');
     }
 
-    async function switchTapel(tapel) {
-      STATE.activeTapel = tapel;
-      document.getElementById('header-tapel').textContent = tapel.replace('_', '/');
-      document.getElementById('side-tapel').textContent = tapel.replace('_', '/');
-      await syncBootFromServer(false);
-    }
-
     function renderExportPreview() {
       const sorted = [...STATE.jurnal].sort((a, b) => b.tanggal.localeCompare(a.tanggal));
       document.getElementById('jurnal-count').textContent = sorted.length;
@@ -2714,7 +2826,7 @@
       const aoa = [
         ["JURNAL MENGAJAR GURU"],
         [(c.NAMA_SEKOLAH || "SEKOLAH").toUpperCase()],
-        [`Mata Pelajaran: ${c.MAPEL_DEFAULT || '-'}   |   Tahun Pelajaran: ${STATE.activeTapel.replace('_', '/')}   |   Semester: ${c.SEMESTER_AKTIF || '-'}`],
+        [`Mata Pelajaran: ${c.MAPEL_DEFAULT || '-'}   |   Tahun Pelajaran: ${getTapelFromPeriode(STATE.activePeriode)}   |   Semester: ${getSemesterFromPeriode(STATE.activePeriode)}`],
         [],
         ["NO", "HARI / TANGGAL", "JAM KE", "KELAS", "MATERI", "URAIAN", "REKAP KEHADIRAN", "KETERANGAN"]
       ];
@@ -2778,17 +2890,29 @@
 
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "Jurnal Mengajar");
-      XLSX.writeFile(wb, `Jurnal_Mengajar_${STATE.activeTapel}_${kelasFilter}.xlsx`);
+      XLSX.writeFile(wb, `Jurnal_Mengajar_${STATE.activePeriode}_${kelasFilter}.xlsx`);
     }
 
     // ==================== ADMIN: SISWA, KENAIKAN & SETTING ====================
+    async function loadAllSiswaAdminIfNeeded() {
+      if (STATE.allSiswaAdmin) return;
+      const res = await apiCall({ action: 'getAllSiswaAdmin' });
+      if (res.status === 'ok' && Array.isArray(res.siswa)) {
+        STATE.allSiswaAdmin = res.siswa;
+        renderAdminSiswaList();
+      }
+    }
+
     function switchAdminSub(sub) {
       ['siswa', 'kenaikan', 'setting'].forEach(s => {
         document.getElementById('admin-sub-' + s).classList.toggle('hidden', s !== sub);
         const btn = document.getElementById('sub-btn-' + s);
         btn.className = s === sub ? "py-2 rounded-lg bg-white dark:bg-slate-700 shadow-sm" : "py-2 rounded-lg text-slate-600 dark:text-slate-400";
       });
-      if (sub === 'siswa') renderAdminSiswaList();
+      if (sub === 'siswa') {
+        renderAdminSiswaList();
+        loadAllSiswaAdminIfNeeded();
+      }
       if (sub === 'kenaikan') renderKenaikanMapping();
       if (sub === 'setting') applyBranding();
     }
@@ -2796,7 +2920,8 @@
     function renderAdminSiswaList() {
       const kFilter = document.getElementById('admin-filter-kelas').value;
       const q = document.getElementById('admin-search-siswa').value.toLowerCase();
-      const filtered = STATE.siswa.filter(s =>
+      const sourceList = STATE.allSiswaAdmin || STATE.siswa;
+      const filtered = sourceList.filter(s =>
         (kFilter === 'ALL' || s.kelas === kFilter) &&
         (s.nama.toLowerCase().includes(q) || s.nis.includes(q) || (s.nisn && s.nisn.includes(q)))
       );
@@ -2822,7 +2947,8 @@
     }
 
     function openEditSiswaModal(nis) {
-      const s = STATE.siswa.find(x => x.nis === nis);
+      const sourceList = STATE.allSiswaAdmin || STATE.siswa;
+      const s = sourceList.find(x => x.nis === nis);
       if (!s) return;
       document.getElementById('edit-siswa-old-nis').value = s.nis;
       document.getElementById('edit-siswa-nama').value = s.nama;
@@ -2849,15 +2975,18 @@
 
       if (!nama || !nis || !kelas) return showToast("Nama, NIS, dan Kelas wajib diisi!");
 
-      const target = STATE.siswa.find(x => x.nis === oldNis);
-      if (target) {
-        target.nama = nama;
-        target.nis = nis;
-        target.nisn = nisn;
-        target.lp = lp;
-        target.kelas = kelas;
-        target.status = status;
-      }
+      [STATE.siswa, STATE.allSiswaAdmin || []].forEach(arr => {
+        const target = arr.find(x => x.nis === oldNis);
+        if (target) {
+          target.nama = nama;
+          target.nis = nis;
+          target.nisn = nisn;
+          target.lp = lp;
+          target.kelas = kelas;
+          target.status = status;
+        }
+      });
+      STATE.siswa = STATE.siswa.filter(x => x.status === 'Aktif');
       saveCache();
       closeEditSiswaModal();
       populateClassSelectors();
@@ -2876,7 +3005,8 @@
         status
       });
       if (res.status === 'ok') {
-        STATE.siswa = res.siswa;
+        STATE.allSiswaAdmin = res.siswa;
+        STATE.siswa = res.siswa.filter(x => x.status === 'Aktif');
         saveCache();
         populateClassSelectors();
         renderAdminSiswaList();
@@ -2886,16 +3016,21 @@
     async function toggleMutasi(nis, currentStatus) {
       const nextStatus = currentStatus === 'Aktif' ? 'Mutasi' : 'Aktif';
       if (!confirm(`Ubah status siswa NIS ${nis} menjadi ${nextStatus}?`)) return;
-      const target = STATE.siswa.find(s => s.nis === nis);
+      const sourceList = STATE.allSiswaAdmin || STATE.siswa;
+      const target = sourceList.find(s => s.nis === nis);
       if (target) target.status = nextStatus;
+      STATE.siswa = sourceList.filter(s => s.status === 'Aktif');
       saveCache();
       populateClassSelectors();
       renderAdminSiswaList();
 
       const res = await apiCall({ action: 'updateSiswaStatus', nis, status: nextStatus });
       if (res.status === 'ok') {
-        STATE.siswa = res.siswa;
+        STATE.allSiswaAdmin = res.siswa;
+        STATE.siswa = res.siswa.filter(s => s.status === 'Aktif');
         saveCache();
+        populateClassSelectors();
+        renderAdminSiswaList();
         showToast("Status siswa diperbarui");
       }
     }
@@ -2921,7 +3056,8 @@
         showToast(`Mengimpor ${rows.length} siswa...`);
         const res = await apiCall({ action: 'importSiswa', rows });
         if (res.status === 'ok') {
-          STATE.siswa = res.siswa;
+          STATE.allSiswaAdmin = res.siswa;
+          STATE.siswa = res.siswa.filter(s => s.status === 'Aktif');
           saveCache();
           populateClassSelectors();
           renderAdminSiswaList();
@@ -2942,8 +3078,8 @@
     }
 
     function renderKenaikanMapping() {
-      const parts = STATE.activeTapel.split('_');
-      if (parts.length === 2) {
+      const parts = String(STATE.activePeriode).split('_');
+      if (parts.length >= 2) {
         document.getElementById('kenaikan-new-tapel').value = `${Number(parts[0]) + 1}_${Number(parts[1]) + 1}`;
       }
       const activeClasses = [...new Set(STATE.siswa.filter(s => s.status === 'Aktif').map(s => s.kelas))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
@@ -2965,7 +3101,7 @@
     async function executeKenaikanKelas() {
       const newTapel = document.getElementById('kenaikan-new-tapel').value.trim();
       if (!newTapel) return showToast("Isi Tahun Pelajaran baru!");
-      if (!confirm(`Yakin memproses kenaikan kelas dan mengaktifkan Tahun Pelajaran ${newTapel}?`)) return;
+      if (!confirm(`Yakin memproses kenaikan kelas dan membuat File Spreadsheet baru untuk ${newTapel} Ganjil?`)) return;
 
       const mapping = {};
       document.querySelectorAll('.kenaikan-target').forEach(inp => {
@@ -2983,8 +3119,8 @@
 
     async function saveSettings() {
       const keys = [
-        'NAMA_GURU', 'NIP_GURU', 'NAMA_KEPSEK', 'NIP_KEPSEK', 'NAMA_SEKOLAH', 'KOTA_TTD',
-        'MAPEL_DEFAULT', 'SEMESTER_AKTIF', 'APP_TITLE', 'APP_SUBTITLE',
+        'PERIODE_AKTIF', 'NAMA_GURU', 'NIP_GURU', 'NAMA_KEPSEK', 'NIP_KEPSEK', 'NAMA_SEKOLAH', 'KOTA_TTD',
+        'MAPEL_DEFAULT', 'APP_TITLE', 'APP_SUBTITLE',
         'LOGO_URL', 'FAVICON_URL', 'GEMINI_API_KEY',
         'BG_MODE', 'BG_GRAD_1', 'BG_GRAD_2', 'BG_GRAD_DIR', 'BG_IMAGE_URL', 'BG_IMAGE_OPACITY',
         'PASSWORD'
